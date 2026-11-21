@@ -3,14 +3,14 @@ import pandas as pd
 # ************ Carga de datos ************
 
 # Datos de población afiliada al régimen contributivo y subsidiado
-poblacion_regimen_contributivo = pd.read_csv('Datos/Población_Base_de_Datos_Única_de_Afiliados_BDUA_del_régimen_contributivo_20261119.csv')
-poblacion_regimen_subsidiado = pd.read_csv('Datos/Población_Base_de_Datos_Única_de_Afiliados_BDUA_del_régimen_subsidiado_20261119.csv')
+poblacion_regimen_contributivo = pd.read_csv('Datos/Población_Base_de_Datos_Única_de_Afiliados_BDUA_del_régimen_contributivo_20261121.csv')
+poblacion_regimen_subsidiado = pd.read_csv('Datos/Población_Base_de_Datos_Única_de_Afiliados_BDUA_del_régimen_subsidiado_20261121.csv')
 # Datos de prestadores y sedes de servicios de salud y capacidad de atención
 columnas_prestadores_sedes = [0, 1, 2, 3, 6, 7, 10, 15, 16, 20]  # Columnas que se desean conservar
-prestadores_y_sedes_servicios_salud = pd.read_csv('Datos/Registro_Especial_de_Prestadores_y_Sedes_de_Servicios_de_Salud_20261107.csv', 
+prestadores_y_sedes_servicios_salud = pd.read_csv('Datos/Registro_Especial_de_Prestadores_y_Sedes_de_Servicios_de_Salud_20261121.csv', 
                                                   usecols=columnas_prestadores_sedes, dtype=str)  # Usar solo las columnas especificadas en str
 columnas_IPS = [0, 1, 2, 6, 7, 8, 9, 15, 16, 17]  # Columnas que se desean conservar
-capacidad_atencion_IPS = pd.read_csv('Datos/Relación_de_IPS_públicas_y_privadas_según_el_nivel_de_atención_y_capacidad_instalada_20261107.csv',
+capacidad_atencion_IPS = pd.read_csv('Datos/Relación_de_IPS_públicas_y_privadas_según_el_nivel_de_atención_y_capacidad_instalada_20261121.csv',
                                      usecols=columnas_IPS, dtype=str) # Usar solo las columnas especificadas en str
 
 # Nombres de las columnas de cada DataFrame
