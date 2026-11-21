@@ -3,28 +3,28 @@ import pandas as pd
 # ************ Carga de datos ************
 
 # Datos de población afiliada al régimen contributivo y subsidiado
-poblacion_regimen_contributivo = pd.read_csv('Datos/Población_Base_de_Datos_Única_de_Afiliados_BDUA_del_régimen_contributivo_20261119.csv')
-poblacion_regimen_subsidiado = pd.read_csv('Datos/Población_Base_de_Datos_Única_de_Afiliados_BDUA_del_régimen_subsidiado_20261119.csv')
+poblacion_regimen_contributivo = pd.read_csv('Datos/Población_Base_de_Datos_Única_de_Afiliados_BDUA_del_régimen_contributivo_20261121.csv')
+poblacion_regimen_subsidiado = pd.read_csv('Datos/Población_Base_de_Datos_Única_de_Afiliados_BDUA_del_régimen_subsidiado_20261121.csv')
 # Datos de prestadores y sedes de servicios de salud y capacidad de atención
 columnas_prestadores_sedes = [0, 1, 2, 3, 6, 7, 10, 15, 16, 20]  # Columnas que se desean conservar
-prestadores_y_sedes_servicios_salud = pd.read_csv('Datos/Registro_Especial_de_Prestadores_y_Sedes_de_Servicios_de_Salud_20261107.csv', 
+prestadores_y_sedes_servicios_salud = pd.read_csv('Datos/Registro_Especial_de_Prestadores_y_Sedes_de_Servicios_de_Salud_20261121.csv', 
                                                   usecols=columnas_prestadores_sedes, dtype=str)  # Usar solo las columnas especificadas en str
 columnas_IPS = [0, 1, 2, 6, 7, 8, 9, 15, 16, 17]  # Columnas que se desean conservar
-capacidad_atencion_IPS = pd.read_csv('Datos/Relación_de_IPS_públicas_y_privadas_según_el_nivel_de_atención_y_capacidad_instalada_20261107.csv',
+capacidad_atencion_IPS = pd.read_csv('Datos/Relación_de_IPS_públicas_y_privadas_según_el_nivel_de_atención_y_capacidad_instalada_20261121.csv',
                                      usecols=columnas_IPS, dtype=str) # Usar solo las columnas especificadas en str
 
 # Nombres de las columnas de cada DataFrame
 columnas_poblacion = ["genero", "grupo_etario", "codigo_entidad", "nombre_entidad", "regimen", "tipo_afiliado", "estado_afiliado", "condicion_beneficiario", "zona_afiliacion", "depto", "municipio", "nivel_sisben", "grupo_poblacional", "cantidad_registros"]
 poblacion_regimen_contributivo.columns = columnas_poblacion
 poblacion_regimen_subsidiado.columns = columnas_poblacion
-nombres_prestadores_sedes = ["codigo_prestador", "nombre_prestador", "codigo_sede", "naturaleza_juridica", "ESE", "depto_prestador", "municipio_prestador", "depto_sede", "municipio_sede", "clase_prestador"]
+nombres_prestadores_sedes = ["codigo_prestador", "nombre_prestador", "codigo_sede", "nombre_sede", "naturaleza_juridica", "ESE", "municipio_prestador", "depto_sede", "municipio_sede", "clase_prestador"]
 prestadores_y_sedes_servicios_salud.columns = nombres_prestadores_sedes
 nombres_IPS = ["depto_sede", "municipio_sede", "codigo_prestador", "naturaleza_juridica", "num_nivel_atencion", "codigo_sede", "num_sede", "nom_grupo_capacidad", "nom_descripcion_capacidad", "num_capacidad_instalada"]
 capacidad_atencion_IPS.columns = nombres_IPS
 
 # En el regimen contributivo, algunas cantidades traen una coma como separador de miles, quitamos la coma y pasamos a número.
 
-poblacion_regimen_contributivo["cantidad_registros"] = pd.to_numeric(poblacion_regimen_contributivo["cantidad_registros"]).astype(str).str.replace(",", "", regex=False) # Le ponemos regex para que coja la coma como una coma y uno como carácter regular, así nos evitamos que el código crea que 10%5 == 10.5
+poblacion_regimen_contributivo["cantidad_registros"] = pd.to_numeric(poblacion_regimen_contributivo["cantidad_registros"].astype(str).str.replace(",", "", regex=False)) # Le ponemos regex para que coja la coma como una coma y uno como carácter regular, así nos evitamos que el código crea que 10%5 == 10.5
 poblacion_regimen_subsidiado["cantidad_registros"] = pd.to_numeric(poblacion_regimen_subsidiado["cantidad_registros"].astype(str).str.replace(",", "", regex=False))
 
 # Como leímos todo como texto, volvemos ahora la cantidad instalada a número
@@ -42,9 +42,8 @@ print(poblacion_regimen_subsidiado["estado_afiliado"].value_counts())
 # Filtramos prestadores para obtener solo las instituciones prestadoras de servicios de salud (IPS)
 prestadores_ips = prestadores_y_sedes_servicios_salud[prestadores_y_sedes_servicios_salud["clase_prestador"] == "Instituciones Prestadoras de Servicios de Salud - IPS"].copy()
 
-# ************ Optimización de memoria ************
+# ************ Uso de memoria ************
 
-# Conocemos el uso de memoria de cada DataFrame antes de la optimización
 poblacion_regimen_contributivo.info(memory_usage='deep')
 poblacion_regimen_subsidiado.info(memory_usage='deep')
 prestadores_ips.info(memory_usage='deep')
@@ -142,7 +141,7 @@ def no_estan (a, b):
             if depto not in b.unique():
                 faltantes.append(depto)
     
-    return faltantes
+        return faltantes
     
     Ya es como les guste más, me avisan cuál versión les parece, una es con pandas y otra pues más Python.
 """
@@ -195,8 +194,104 @@ datos_sede = capacidad_atencion_IPS[llaves + ["depto_sede", "municipio_sede", "n
 datos_sede = datos_sede.drop_duplicates(subset=llaves) # Dejamos una sola fila por sede (por fin) y le hacemos subset=llaves para que coja las filas que tengan esa misma combinación de tres llaves y pues sí, conserva la primera de cada grupo.
 capacidad_sede = capacidad_sede.merge(datos_sede, on=llaves, how="left") # Hacemos el merge de datos_sede a capacidad_sede, usamos on para decir que se unan por llaves (las tres que habíamos declarado antes) y el left para que conserve todas las filas de capacidad_sede además de agregar los datos que necesitábamos al lado de cada una de las filas.
 
+# ************ Fusión: capacidad por sede + Registro Especial ************
+
+# Tenemos un problema y es que las dos bases nombran distinto el código de sede:
+#   Registro especial: 10022011 (un ejemplo)
+#   Base de IPS: 100220 + num_sede 11
+# Para arreglar esto, definimos una llave común
+
+prestadores_ips["llave_sede"] = prestadores_ips["codigo_sede"].str.lstrip("0") # lstrip elimina cosas del inicio o lado left de un texto entonces con ("0") borramos todos los ceros iniciales de cada código de sede. También pudimos haber usado .astype(int).astype(str), pero si hay valores NaN se nos cae el código. Es decir, si teníamos 00110234, nos queda 110234
+capacidad_sede["llave_sede"] = capacidad_sede["codigo_sede"].str.lstrip("0") + capacidad_sede["num_sede"].str.zfill(2) # Acá hacemos lo mismo que arriba, quitamos ceros iniciales de código sede, completamos el num_sede con ceros a la izquierda hasta por lo menos tener 2 carácteres, esto se hace con zfill(2), no hay de otra. Luego sumamos todo para formar nuestra llave común. Por ejemplo: "00100220" + "11" = "10022011"
+
+# La llave no debería repetirse en el Registro Especial, si da False es que hay sedes duplicadas.
+print("Llave única en Registro Especial:", prestadores_ips["llave_sede"].is_unique)
+
+# El merge tiene cosas raras que tuvimos que buscar para que el código no arrojara error:
+#   1. Unimos las bases por la llave que creamos.
+#   2. Ponemos how="outer" para que Pandas conserve todas las sedes coincidan o no entre bases (nos tiraba error si lo hacíamos de otra forma).
+#   3. El suffixes=("_reps", "_ips") es para distinguir las columnas con el mismo nombre, si no lo ponemos pues igual queda depto_sede_x o depto_sede_y, pero es para que quede depto_sede_reps y depto_sede_ips y sea fácil de identificar.
+#   4. indicator=True nos crea una columna que se llama _merge y nos ayuda a identificar de qué base de datos viene cada fila. Muy útil.
+
+dataset_sedes = prestadores_ips.merge(capacidad_sede, on="llave_sede", how="outer", suffixes=("_reps", "_ips"), indicator=True) 
+
+# Columna que dice de dónde viene cada sede, la que decía _merge, la vamos a poner bonita
+
+dataset_sedes["origen"] = dataset_sedes["_merge"].astype(str).map({"both": "en ambas", "left_only": "solo REPS", "right_only": "solo capacidad"}) # Creamos una columna origen en lugar de que se llame _merge y creamos como un pequeño diccionario que a los valores que digan "both", le ponemos "en ambas" y así con todas.
+dataset_sedes = dataset_sedes.drop(columns=["_merge"]) # Aquí ya borramos la columna _merge porque ya tenemos origen
+print(dataset_sedes["origen"].value_counts()) # Analizamos lo que nos quedó, cuántos valores nos quedaron. 
+
+# Sacamos el departamento de la sede: el del Registro Especial y si no está, el de la base de las IPS
+dataset_sedes["depto"] = dataset_sedes["depto_sede_reps"].fillna(dataset_sedes["depto_sede_ips"])
+
+# Lo dejamos como dataset en caso de que se quiera usar en el dashboard posteriormente o para el código en sí, lo guardamos fuera de la carpeta Datos:
+dataset_sedes.to_csv("sedes_completo.csv", index=False, encoding="utf-8-sig")
 
 
+# ************ Población por departamento (empezamos con la tabla final) ************
+
+# cantidad_registros ya es un conteo, por eso se suma
+pob_contributiva = poblacion_regimen_contributivo.groupby("depto")["cantidad_registros"].sum().reset_index() # Agrupamos, sumamos todo y le hacemos reset_index como en pasos anteriores.
+pob_contributiva = pob_contributiva.rename(columns={"cantidad_registros": "poblacion_contributiva"}) # Hacemos que en los contributivos, cantidad_registros se llame ahora población contributiva
+
+pob_subsidiada = poblacion_regimen_subsidiado.groupby("depto")["cantidad_registros"].sum().reset_index() # Hacemos lo mismo de arriba pero para subsidiados, lo mismo abajo.
+pob_subsidiada = pob_subsidiada.rename(columns={"cantidad_registros": "poblacion_subsidiada"})
+
+# outer: si un departamento aparece en un solo régimen no se pierde
+tabla_deptos = pob_subsidiada.merge(pob_contributiva, on="depto", how="outer") # Fusionamos las tablas y con el outer que conserva las dos como previamente señalamos.
+tabla_deptos = tabla_deptos.fillna(0) # Nuevamente usamos fillna para volver NaN a 0.
+tabla_deptos["poblacion_total"] = tabla_deptos["poblacion_subsidiada"] + tabla_deptos["poblacion_contributiva"] # Calculamos el total de la población afiliada.
 
 
+# ************ Capacidad y sedes por departamento ************
 
+# Aquí sacamos el total de cada equipo por depto.
+# También las sedes que no estén en la lista de capacidad las dejamos en NaN y no suman.
+# Los ceros reales los dejamos como 0.
+
+# Sacamos el total de cada equipo por departamento (sin importar el subtipo)
+capacidad_depto = dataset_sedes.groupby("depto")[columnas_cap].sum(min_count=1).reset_index() # Usamos min_count=1 para lo siguiente: si ninguna sede del depto tiene registro, el resultado es NaN y no 0.
+
+# Sacamos número de sedes por departamento (las que están en el Registro Especial)
+sedes_reps = dataset_sedes[dataset_sedes["origen"] != "solo capacidad"]
+sedes_depto = sedes_reps.groupby("depto")["llave_sede"].nunique().reset_index() # Aquí usamos nunique para contar cuantas llaves diferentes hay en cada departamento.
+sedes_depto = sedes_depto.rename(columns={"llave_sede": "num_sedes_ips"}) # Volvemos a renombrar la columna llave_sede a num_sedes_ips para identificarla mejor
+
+# Metemos todo a tabla_deptos
+tabla_deptos = tabla_deptos.merge(capacidad_depto, on="depto", how="left") # Ahora utilizamos left en el merge para conservar todos los departamentos de tabla_deptos incluso cuando no tenemos info de capacidad o sedes.
+tabla_deptos = tabla_deptos.merge(sedes_depto, on="depto", how="left") # Igual que arriba.
+
+
+# ************ Indicadores por 1000 afiliados ************
+
+columnas_por_1000 = [] # Iniciamos una lista para guardar los nombres de las columnas nuevas que vamos a crear
+for columna in columnas_cap: # Recorremos columnas como cap_camas, cap_camillas, etc.
+    
+    # Hacemos el indicador de 1000 * equipo / población total. O sea.. cap_camas = por_1000_camas
+    nombre_nuevo = "por_1000_" + columna[4:] # El nombre nuevo es por_1000_ + camas, por ejemplo y nos queda por_1000_camas
+    tabla_deptos[nombre_nuevo] = (1000 * tabla_deptos[columna] / tabla_deptos["poblacion_total"]).round(2) # Hacemos la fórmula para hallar nuestra proporción de número de equipos por cada 1.000 afiliados y los redondeamos a 2 decimales.
+    columnas_por_1000.append(nombre_nuevo) # Agregamos nuestro nombre a la lista de nombres de columnas.
+
+# Orden final de columnas
+columnas_finales = ["depto", "poblacion_subsidiada", "poblacion_contributiva", "poblacion_total"] + columnas_cap + ["num_sedes_ips"] + columnas_por_1000 # Ahora organizamos todas nuestras columnas usando +
+tabla_deptos = tabla_deptos[columnas_finales] # Creamos por fin nuestra tabla final con todo.
+
+
+# ************ Revisiones finales al dataset final ************
+
+print(tabla_deptos.shape)                      
+print(tabla_deptos["depto"].tolist())          
+print(tabla_deptos.isna().sum())
+print(tabla_deptos.head())
+
+# La población total debe coincidir con la suma de las dos bases filtradas
+print(poblacion_regimen_contributivo["cantidad_registros"].sum() + poblacion_regimen_subsidiado["cantidad_registros"].sum(), tabla_deptos["poblacion_total"].sum())
+
+# Tabla final (se guarda fuera de la carpeta Datos) y pues queda para posibles observaciones o lo que sea.
+tabla_deptos.to_csv("tabla_final.csv", index=False, encoding="utf-8-sig")
+
+"""
+
+    NOTA: El Dataframe final es tabla_deptos, ¿listo? Me cuentan cómo les va.
+
+"""
