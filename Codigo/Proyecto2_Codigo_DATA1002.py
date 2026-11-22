@@ -166,11 +166,11 @@ perdida_datos_por_depto_porcentaje = round(100-((sedes_capacidad_por_depto/sedes
 analisis_perdida_datos = pd.DataFrame({
     "sedes_por_depto": sedes_por_depto,
     "sedes_capacidad_por_depto": sedes_capacidad_por_depto,
-    "perida_datos%": perdida_datos_por_depto_porcentaje
+    "perdida_datos%": perdida_datos_por_depto_porcentaje
     })
 
 analisis_perdida_datos.to_csv(
     "analisis_perdida_datos.csv",
-    index=True,
+    index=True, # Guardamos el índice para identificar el departamento
     encoding="utf-8-sig",
 )
