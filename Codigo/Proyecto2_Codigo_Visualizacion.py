@@ -120,11 +120,11 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-pes_mapas, pes_faltantes = st.tabs(["Mapas de infraestructura", "Datos faltantes"])
+pes_mapas, pes_faltantes = st.tabs(["Mapas de infraestructura", "Limitaciones de los datos"])
 
 with pes_mapas:
     # Grafico de poblacion total
-    st.subheader("Disponibilidad de infraestructura para la población")
+    st.subheader("Disponibilidad de infraestructura para la población afiliada")
     col_lista, col_mapa = st.columns([1, 5])
 
 # lista del orden
@@ -193,7 +193,7 @@ with pes_mapas:
         mostrar_cantidad(rankingtotal_poblacion_completa.iloc[indices[0]])
 
     # Grafica de poblacion POR 10000
-    st.subheader("Disponibilidad de infraestructura para 10.000 personas")
+    st.subheader("Disponibilidad de infraestructura para 10.000 personas afiliadas")
     col_lista, col_mapa = st.columns([1, 5])
 
     # lista del orden
@@ -260,11 +260,10 @@ with pes_mapas:
     
 
 # -- tabla de sesgos --------------------------------------------------------------------------------------------------------------------- 
-
-datos_perdidos = pd.read_csv(CARPETA / "analisis_perdida_datos.csv")
-datos_perdidos = datos_perdidos.rename(columns={"perdida_datos%": "pct_faltantes"})
-
-st.write(datos_perdidos.head())
-st.write("Filas con porcentaje negativo:", datos_perdidos[datos_perdidos["pct_faltantes"] < 0])
+with pes_faltantes:
+    datos_perdidos = pd.read_csv(CARPETA / "analisis_perdida_datos.csv")
+    datos_perdidos = datos_perdidos.rename(columns={"perdida_datos%": "pct_faltantes"})
+    
+    
 
 
