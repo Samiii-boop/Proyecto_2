@@ -115,7 +115,10 @@ with open(CARPETA / "Datos" / "mapa_departamentos_editado_geojson.geojson", enco
 
 # arreglar como se va a ver
 st.set_page_config(layout="wide")
-st.title("Saludata | *pregunta analitica*")
+st.markdown(
+    '<h1>Saludata | <span style="font-weight: normal; font-style: italic;">pregunta analítica</span></h1>',
+    unsafe_allow_html=True,
+)
 
 # Grafico de poblacion total
 st.subheader("Disponibilidad de infraestructura para la población")
