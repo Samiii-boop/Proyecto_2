@@ -169,4 +169,8 @@ analisis_perdida_datos = pd.DataFrame({
     "perida_datos%": perdida_datos_por_depto_porcentaje
     })
 
-analisis_perdida_datos.to_csv("analisis_perdida_datos.csv", index=False)
+analisis_perdida_datos.to_csv(
+    "analisis_perdida_datos.csv",
+    index=True,
+    encoding="utf-8-sig",
+)
