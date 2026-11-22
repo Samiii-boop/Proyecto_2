@@ -161,7 +161,7 @@ sedes_registradas = sedes_por_depto.sum() # En el dataframe sedes_ips hay un tot
 sedes_capacidad_por_depto = capacidad_atencion_IPS.groupby("depto")["codigo_sede"].nunique()
 sedes_capacidad_registradas = sedes_capacidad_por_depto.sum() # En el dataframe capacidad_atencion_IPS hay un total de 10,921 sedes de IPS registradas.
 
-perdida_datos_por_depto_porcentaje = 100-((sedes_capacidad_por_depto/sedes_por_depto)*100)
+perdida_datos_por_depto_porcentaje = round(100-((sedes_capacidad_por_depto/sedes_por_depto)*100),1)
 
 analisis_perdida_datos = pd.DataFrame({
     "sedes_por_depto": sedes_por_depto,
