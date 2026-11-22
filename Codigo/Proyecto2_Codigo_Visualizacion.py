@@ -124,137 +124,138 @@ pes_mapas, pes_faltantes = st.tabs(["Mapas de infraestructura", "Datos faltantes
 
 with pes_mapas:
     # Grafico de poblacion total
-st.subheader("Disponibilidad de infraestructura para la población")
-col_lista, col_mapa = st.columns([1, 5])
+    st.subheader("Disponibilidad de infraestructura para la población")
+    col_lista, col_mapa = st.columns([1, 5])
 
 # lista del orden
-with col_lista:
-    lista = rankingtotal_poblacion_completa[["rankings_del_promedio_de_rankings", "depto"]].copy()
-    lista = lista.sort_values("rankings_del_promedio_de_rankings")
-    lista["depto"] = lista["depto"].str.title()
-    lista.columns = ["Ranking", "Departamento"]
-    st.dataframe(
-        lista,
-        hide_index=True,
-        height=650,
-        use_container_width=True
-    )
+    with col_lista:
+        lista = rankingtotal_poblacion_completa[["rankings_del_promedio_de_rankings", "depto"]].copy()
+        lista = lista.sort_values("rankings_del_promedio_de_rankings")
+        lista["depto"] = lista["depto"].str.title()
+        lista.columns = ["Ranking", "Departamento"]
+        st.dataframe(
+            lista,
+            hide_index=True,
+            height=650,
+            use_container_width=True
+        )
 
-# crear el id para poder poner el dpto correspondiente
-for feat in geo["features"]:
-    feat["id"] = feat["properties"]["DPTO_CNMBR"]
+    # crear el id para poder poner el dpto correspondiente
+    for feat in geo["features"]:
+        feat["id"] = feat["properties"]["DPTO_CNMBR"]
     
-rankingtotal_poblacion_completa["depto_id"] = rankingtotal_poblacion_completa["depto"]
+    rankingtotal_poblacion_completa["depto_id"] = rankingtotal_poblacion_completa["depto"]
 
-# asignar los nombres para mostrar en la ventana del click
-nombres_total = {"AMBULANCIAS": "Ambulancias", "CAMAS": "Camas", "CAMILLAS": "Camillas", "CONSULTORIOS": "Consultorios", "SALAS": "Salas", "SILLAS": "Sillas","UNIDAD MOVIL": "Unidades móviles"}
+    # asignar los nombres para mostrar en la ventana del click
+    nombres_total = {"AMBULANCIAS": "Ambulancias", "CAMAS": "Camas", "CAMILLAS": "Camillas", "CONSULTORIOS": "Consultorios", "SALAS": "Salas", "SILLAS": "Sillas","UNIDAD MOVIL": "Unidades móviles"}
 
-# hacer el mapa
-mapa_total = px.choropleth(
-    rankingtotal_poblacion_completa,
-    geojson=geo,
-    locations="depto_id",
-    color="promedios_de_rankings",
-    color_continuous_scale="blues",
-    range_color=(0, 100),
-    labels={"promedios_de_rankings": "Ranking por infraestructura"}
-)
-
-mapa_total.update_traces(hoverinfo="none", hovertemplate=None)
-mapa_total.update_geos(
-    visible=False,
-    projection_type="mercator",
-    lonaxis_range=[-82.5, -66.5],
-    lataxis_range=[-4.5, 13.5],
-)
-mapa_total.update_layout(margin=dict(l=0, r=0, t=0, b=0), height=650)
-
-with col_mapa:
-    dibujar_mapa_y_seleccion = st.plotly_chart(mapa_total,
-                               use_container_width=True,
-                               on_select="rerun",
-                               selection_mode="points",
-                               key="mapa_total",
-                               )
-
-@st.dialog("Infraestructura por Dpto.")
-def mostrar_cantidad(fila):
-    st.subheader(fila["depto"].title())
-    st.caption(f"Posición:\n{fila["rankings_del_promedio_de_rankings"]}")
-    for nombre_real, nombre_amigable in nombres_total.items():
-        valor = fila[nombre_real]
-        if pd.isna(valor):
-            st.write(f"{nombre_amigable}:\nsin dato")
-        else:
-            st.write(f"{nombre_amigable}:\n{valor:.2f}")
-            
-indices = dibujar_mapa_y_seleccion.selection.point_indices
-if indices:
-    mostrar_cantidad(rankingtotal_poblacion_completa.iloc[indices[0]])
-
-# Grafica de poblacion POR 10000
-st.subheader("Disponibilidad de infraestructura para 10.000 personas")
-col_lista, col_mapa = st.columns([1, 5])
-
-# lista del orden
-with col_lista:
-    lista = ranking_total[["rankings_del_promedio_de_rankings", "depto"]].copy()
-    lista = lista.sort_values("rankings_del_promedio_de_rankings")
-    lista["depto"] = lista["depto"].str.title()
-    lista.columns = ["Ranking", "Departamento"]
-    st.dataframe(
-        lista,
-        hide_index=True,
-        height=650,
-        use_container_width=True
+    # hacer el mapa
+    mapa_total = px.choropleth(
+        rankingtotal_poblacion_completa,
+        geojson=geo,
+        locations="depto_id",
+        color="promedios_de_rankings",
+        color_continuous_scale="blues",
+        range_color=(0, 100),
+        labels={"promedios_de_rankings": "Ranking por infraestructura"}
     )
 
-# asignar los nombres para mostrar en la ventana del click
-nombres = {"por_10000_ambulancias": "Ambulancias", "por_10000_camas": "Camas", "por_10000_camillas": "Camillas", "por_10000_consultorios": "Consultorios", "por_10000_salas": "Salas", "por_10000_sillas": "Sillas","por_10000_unidad_movil": "Unidades móviles"}
-ranking_total["depto_id"] = ranking_total["depto"]
+    mapa_total.update_traces(hoverinfo="none", hovertemplate=None)
+    mapa_total.update_geos(
+        visible=False,
+        projection_type="mercator",
+        lonaxis_range=[-82.5, -66.5],
+        lataxis_range=[-4.5, 13.5],
+    )
+    mapa_total.update_layout(margin=dict(l=0, r=0, t=0, b=0), height=650)
 
-# hacer el mapa
-mapa_per10000 = px.choropleth(
-    ranking_total,
-    geojson=geo,
-    locations="depto_id",
-    color="promedios_de_rankings",
-    color_continuous_scale="greens",
-    range_color=(0, 100),
-    labels={"promedios_de_rankings": "Ranking por infraestructura"}
-)
+    with col_mapa:
+        dibujar_mapa_y_seleccion = st.plotly_chart(mapa_total,
+                                                   use_container_width=True,
+                                                   on_select="rerun",
+                                                   selection_mode="points",
+                                                   key="mapa_total",
+                                                   )
 
-mapa_per10000.update_traces(hoverinfo="none", hovertemplate=None)
-mapa_per10000.update_geos(
-    visible=False,
-    projection_type="mercator",
-    lonaxis_range=[-82.5, -66.5],
-    lataxis_range=[-4.5, 13.5],
-)
-mapa_per10000.update_layout(margin=dict(l=0, r=0, t=0, b=0), height=650)
-
-with col_mapa:
-    dibujar_mapa_y_seleccion = st.plotly_chart(mapa_per10000,
-                               use_container_width=True,
-                               on_select="rerun",
-                               selection_mode="points",
-                               key="mapa_10000",
-                               )
-
-@st.dialog("Infraestructura por Dpto.")
-def mostrar_cantidad(fila):
-    st.subheader(fila["depto"].title())
-    st.caption(f"Posición:\n{fila["rankings_del_promedio_de_rankings"]}")
-    for nombre_real, nombre_amigable in nombres.items():
-        valor = fila[nombre_real]
-        if pd.isna(valor):
-            st.write(f"{nombre_amigable}:\nsin dato")
-        else:
-            st.write(f"{nombre_amigable}:\n{valor:.2f}")
+    @st.dialog("Infraestructura por Dpto.")
+    def mostrar_cantidad(fila):
+        st.subheader(fila["depto"].title())
+        st.caption(f"Posición:\n{fila["rankings_del_promedio_de_rankings"]}")
+        for nombre_real, nombre_amigable in nombres_total.items():
+            valor = fila[nombre_real]
+            if pd.isna(valor):
+                st.write(f"{nombre_amigable}:\nsin dato")
+            else:
+                st.write(f"{nombre_amigable}:\n{valor:.2f}")
             
-indices = dibujar_mapa_y_seleccion.selection.point_indices
-if indices:
-    mostrar_cantidad(ranking_total.iloc[indices[0]])
+    indices = dibujar_mapa_y_seleccion.selection.point_indices
+    if indices:
+        mostrar_cantidad(rankingtotal_poblacion_completa.iloc[indices[0]])
+
+    # Grafica de poblacion POR 10000
+    st.subheader("Disponibilidad de infraestructura para 10.000 personas")
+    col_lista, col_mapa = st.columns([1, 5])
+
+    # lista del orden
+    with col_lista:
+        lista = ranking_total[["rankings_del_promedio_de_rankings", "depto"]].copy()
+        lista = lista.sort_values("rankings_del_promedio_de_rankings")
+        lista["depto"] = lista["depto"].str.title()
+        lista.columns = ["Ranking", "Departamento"]
+        st.dataframe(
+            lista,
+            hide_index=True,
+            height=650,
+            use_container_width=True
+            )
+
+    # asignar los nombres para mostrar en la ventana del click
+    nombres = {"por_10000_ambulancias": "Ambulancias", "por_10000_camas": "Camas", "por_10000_camillas": "Camillas", "por_10000_consultorios": "Consultorios", "por_10000_salas": "Salas", "por_10000_sillas": "Sillas","por_10000_unidad_movil": "Unidades móviles"}
+    ranking_total["depto_id"] = ranking_total["depto"]
+
+    # hacer el mapa
+    mapa_per10000 = px.choropleth(
+        ranking_total,
+        geojson=geo,
+        locations="depto_id",
+        color="promedios_de_rankings",
+        color_continuous_scale="greens",
+        range_color=(0, 100),
+        labels={"promedios_de_rankings": "Ranking por infraestructura"}
+        )
+
+    mapa_per10000.update_traces(hoverinfo="none", hovertemplate=None)
+    mapa_per10000.update_geos(
+        visible=False,
+        projection_type="mercator",
+        lonaxis_range=[-82.5, -66.5],
+        lataxis_range=[-4.5, 13.5],
+        )
+    mapa_per10000.update_layout(margin=dict(l=0, r=0, t=0, b=0), height=650)
+
+    with col_mapa:
+        dibujar_mapa_y_seleccion = st.plotly_chart(mapa_per10000,
+                                                   use_container_width=True,
+                                                   on_select="rerun",
+                                                   selection_mode="points",
+                                                   key="mapa_10000",
+                                                   )
+
+    @st.dialog("Infraestructura por Dpto.")
+    
+    def mostrar_cantidad(fila):
+        st.subheader(fila["depto"].title())
+        st.caption(f"Posición:\n{fila["rankings_del_promedio_de_rankings"]}")
+        for nombre_real, nombre_amigable in nombres.items():
+            valor = fila[nombre_real]
+            if pd.isna(valor):
+                st.write(f"{nombre_amigable}:\nsin dato")
+            else:
+                st.write(f"{nombre_amigable}:\n{valor:.2f}")
+            
+    indices = dibujar_mapa_y_seleccion.selection.point_indices
+    if indices:
+        mostrar_cantidad(ranking_total.iloc[indices[0]])
         
     
 
