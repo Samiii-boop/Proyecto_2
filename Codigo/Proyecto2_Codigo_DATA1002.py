@@ -5,17 +5,17 @@ import unicodedata
 
 # Datos de población afiliada al régimen contributivo y subsidiado
 columnas_poblacion = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13]
-poblacion_regimen_contributivo = pd.read_csv('Población_Base_de_Datos_Única_de_Afiliados_BDUA_del_régimen_contributivo_20261120.csv',
+poblacion_regimen_contributivo = pd.read_csv('Datos/Población_Base_de_Datos_Única_de_Afiliados_BDUA_del_régimen_contributivo_20261121.csv',
                                              usecols=columnas_poblacion, dtype={13: str})
-poblacion_regimen_subsidiado = pd.read_csv('Población_Base_de_Datos_Única_de_Afiliados_BDUA_del_régimen_subsidiado_20261120.csv',
+poblacion_regimen_subsidiado = pd.read_csv('Datos/Población_Base_de_Datos_Única_de_Afiliados_BDUA_del_régimen_subsidiado_20261121.csv',
                                            usecols=columnas_poblacion, dtype={13: str})
 # Datos de prestadores y sedes de servicios de salud
 columnas_prestadores_sedes = [0, 1, 2, 3, 6, 7, 15, 20]  # Columnas que se desean conservar
-prestadores_y_sedes_servicios_salud = pd.read_csv('Registro_Especial_de_Prestadores_y_Sedes_de_Servicios_de_Salud_20261121.csv', 
+prestadores_y_sedes_servicios_salud = pd.read_csv('Datos/Registro_Especial_de_Prestadores_y_Sedes_de_Servicios_de_Salud_20261121.csv', 
                                                   usecols=columnas_prestadores_sedes, dtype=str)
 # Datos de sedes de servicio de salud y su capacidad
 columnas_IPS = [0, 2, 6, 8, 9, 15, 17]  # Columnas que se desean conservar
-capacidad_atencion_IPS = pd.read_csv('Relación_de_IPS_públicas_y_privadas_según_el_nivel_de_atención_y_capacidad_instalada_20261121.csv',
+capacidad_atencion_IPS = pd.read_csv('Datos/Relación_de_IPS_públicas_y_privadas_según_el_nivel_de_atención_y_capacidad_instalada_20261121.csv',
                                      usecols=columnas_IPS, dtype={2: str, 8: str, 9: str, 17: str}) # Especificamos que los códigos sean leídos como str, pues no se pueden realizar operaciones matemáticas con ellos.
 
 
@@ -151,3 +151,5 @@ df_consolidado["por_10000_consultorios"] = (df_consolidado["CONSULTORIOS"]/df_co
 df_consolidado["por_10000_salas"] = (df_consolidado["SALAS"]/df_consolidado["pob_total"])*10000
 df_consolidado["por_10000_sillas"] = (df_consolidado["SILLAS"]/df_consolidado["pob_total"])*10000
 df_consolidado["por_10000_unidad_movil"] = (df_consolidado["UNIDAD MOVIL"]/df_consolidado["pob_total"])*10000
+
+df_consolidado.to_csv("tabla_final.csv", index=False)
