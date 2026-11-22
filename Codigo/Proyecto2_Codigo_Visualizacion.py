@@ -5,7 +5,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import pandas as pd
 from pathlib import Path
-CARPETA = Path(__file__).parent
+CARPETA = Path(__file__).parent.parent
 
 tabla_final = pd.read_csv(CARPETA / "tabla_final.csv")
 
@@ -57,4 +57,8 @@ ranking_total["promedios_de_rankings"] = ranking_total[["pos_ambulancias", "pos_
 # organizar los rankings
 ranking_total["rankings_del_promedio_de_rankings"] = ranking_total["promedios_de_rankings"].rank(ascending=False, method='min').astype("Int64")
 ranking_total = ranking_total.sort_values(by='rankings_del_promedio_de_rankings')
-ranking_total.to_excel("ranking_total.xlsx", index=False)
+
+with open(CARPETA / "Datos" / "mapa_departamentos_geojson.geojson", encoding="utf-8") as f:
+    geo = json.load(f)
+
+st.write("Departamentos en el mapa:", len(geo["features"]))
