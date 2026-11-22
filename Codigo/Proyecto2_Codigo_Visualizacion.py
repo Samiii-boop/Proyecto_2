@@ -12,6 +12,55 @@ tabla_final = pd.read_csv(CARPETA / "tabla_final.csv")
 # promedio de posiciones (se saca una posición promedio para pintar el mapa general)
 
 # hacer rankings individuales
+ambulancias_total = tabla_final[["depto", "AMBULANCIAS"]].sort_values(by="AMBULANCIAS", ascending=False)
+ambulancias_total["ranking_ambulancias"] = ambulancias_total["AMBULANCIAS"].rank(ascending=False, method='min')
+ambulancias_total["pos_ambulancias"] = ambulancias_total["AMBULANCIAS"].rank(pct=True) * 100
+
+camas_total = tabla_final[["depto", "CAMAS"]].sort_values(by="CAMAS", ascending=False)
+camas_total["ranking_camas"] = camas_total["CAMAS"].rank(ascending=False, method='min')
+camas_total["pos_camas"] = camas_total["CAMAS"].rank(pct=True) * 100
+
+camillas_total = tabla_final[["depto", "CAMILLAS"]].sort_values(by="CAMILLAS", ascending=False)
+camillas_total["ranking_camillas"] = camillas_total["CAMILLAS"].rank(ascending=False, method='min')
+camillas_total["pos_camillas"] = camillas_total["CAMILLAS"].rank(pct=True) * 100
+
+consultorios_total = tabla_final[["depto", "CONSULTORIOS"]].sort_values(by="CONSULTORIOS", ascending=False)
+consultorios_total["ranking_consultorios"] = consultorios_total["CONSULTORIOS"].rank(ascending=False, method='min')
+consultorios_total["pos_consultorios"] = consultorios_total["CONSULTORIOS"].rank(pct=True) * 100
+
+salas_total = tabla_final[["depto", "SALAS"]].sort_values(by="SALAS", ascending=False)
+salas_total["ranking_salas"] = salas_total["SALAS"].rank(ascending=False, method='min')
+salas_total["pos_salas"] = salas_total["SALAS"].rank(pct=True) * 100
+
+sillas_total = tabla_final[["depto", "SILLAS"]].sort_values(by="SILLAS", ascending=False)
+sillas_total["ranking_sillas"] = sillas_total["SILLAS"].rank(ascending=False, method='min')
+sillas_total["pos_sillas"] = sillas_total["SILLAS"].rank(pct=True) * 100
+
+unidad_movil_total = tabla_final[["depto", "UNIDAD MOVIL"]].sort_values(by="UNIDAD MOVIL", ascending=False)
+unidad_movil_total["ranking_unidad_movil"] = unidad_movil_total["UNIDAD MOVIL"].rank(ascending=False, method='min')
+unidad_movil_total["pos_unidad_movil"] = unidad_movil_total["UNIDAD MOVIL"].rank(pct=True) * 100
+
+# df con los rankings totales (sin cambios)
+rankingtotal_poblacion_completa = (
+    ambulancias_total.merge(camas_total, on="depto", how="outer")
+       .merge(camillas_total, on="depto", how="outer")
+       .merge(consultorios_total, on="depto", how="outer")
+       .merge(salas_total, on="depto", how="outer")
+       .merge(sillas_total, on="depto", how="outer")
+       .merge(unidad_movil_total, on="depto", how="outer")
+)
+
+# promediar las posiciones
+# Mayor valor = mejor posición promedio.
+rankingtotal_poblacion_completa["promedios_de_rankings"] = rankingtotal_poblacion_completa[["pos_ambulancias", "pos_camas", "pos_camillas", "pos_consultorios", "pos_salas", "pos_sillas", "pos_unidad_movil"]].mean(axis=1)
+
+# organizar los rankings
+rankingtotal_poblacion_completa["rankings_del_promedio_de_rankings"] = rankingtotal_poblacion_completa["promedios_de_rankings"].rank(ascending=False, method='min').astype("Int64")
+rankingtotal_poblacion_completa = rankingtotal_poblacion_completa.sort_values(by='rankings_del_promedio_de_rankings')
+
+rankingtotal_poblacion_completa.to_excel("rankingtotal_poblacion_completa.xlsx", index=False)
+
+# hacer rankings individuales POR 10000
 ambulancias = tabla_final[["depto", "por_10000_ambulancias"]].sort_values(by="por_10000_ambulancias", ascending=False)
 ambulancias["ranking_ambulancias"] = ambulancias["por_10000_ambulancias"].rank(ascending=False, method='min')
 ambulancias["pos_ambulancias"] = ambulancias["por_10000_ambulancias"].rank(pct=True) * 100
@@ -63,29 +112,108 @@ ranking_total.to_excel("rankingtotal.xlsx", index=False)
 # empieza realmente la visualizacion
 with open(CARPETA / "Datos" / "mapa_departamentos_editado_geojson.geojson", encoding="utf-8") as f:
     geo = json.load(f)
-    
-st.set_page_config(layout="wide")
 
-st.write("Departamentos en el mapa:", len(geo["features"]))
+# arreglar como se va a ver
+st.set_page_config(layout="wide")
+st.title("Saludata | *pregunta analitica*")
+
+# Grafico de poblacion total
+st.subheader("Disponibilidad de infraestructura para la población")
+col_lista, col_mapa = st.columns([1, 5])
+
+# lista del orden
+with col_lista:
+    lista = rankingtotal_poblacion_completa[["rankings_del_promedio_de_rankings", "depto"]].copy()
+    lista = lista.sort_values("rankings_del_promedio_de_rankings")
+    lista["depto"] = lista["depto"].str.title()
+    lista.columns = ["Ranking", "Departamento"]
+    st.dataframe(
+        lista,
+        hide_index=True,
+        height=650,
+        use_container_width=True
+    )
 
 # crear el id para poder poner el dpto correspondiente
 for feat in geo["features"]:
     feat["id"] = feat["properties"]["DPTO_CNMBR"]
     
-ranking_total["depto_id"] = ranking_total["depto"]
+rankingtotal_poblacion_completa["depto_id"] = rankingtotal_poblacion_completa["depto"]
 
 # asignar los nombres para mostrar en la ventana del click
-nombres = {"por_10000_ambulancias": "Ambulancias", "por_10000_camas": "Camas", "por_10000_camillas": "Camillas", "por_10000_consultorios": "Consultorios", "por_10000_salas": "Salas", "por_10000_sillas": "Sillas","por_1000_unidad_movil": "Unidades móviles"}
+nombres_total = {"AMBULANCIAS": "Ambulancias", "CAMAS": "Camas", "CAMILLAS": "Camillas", "CONSULTORIOS": "Consultorios", "SALAS": "Salas", "SILLAS": "Sillas","UNIDAD MOVIL": "Unidades móviles"}
 
-st.subheader("Disponibilidad de infraestructura de salud por 10.000 habitantes")
 # hacer el mapa
+mapa_total = px.choropleth(
+    rankingtotal_poblacion_completa,
+    geojson=geo,
+    locations="depto_id",
+    color="promedios_de_rankings",
+    color_continuous_scale="blues",
+    range_color=(0, 100),
+    labels={"promedios_de_rankings": "Ranking por infraestructura"}
+)
 
+mapa_total.update_traces(hoverinfo="none", hovertemplate=None)
+mapa_total.update_geos(
+    visible=False,
+    projection_type="mercator",
+    lonaxis_range=[-82.5, -66.5],
+    lataxis_range=[-4.5, 13.5],
+)
+mapa_total.update_layout(margin=dict(l=0, r=0, t=0, b=0), height=650)
+
+with col_mapa:
+    dibujar_mapa_y_seleccion = st.plotly_chart(mapa_total,
+                               use_container_width=True,
+                               on_select="rerun",
+                               selection_mode="points",
+                               key="mapa_total",
+                               )
+
+@st.dialog("Infraestructura por Dpto.")
+def mostrar_cantidad(fila):
+    st.subheader(fila["depto"].title())
+    st.caption(f"Posición:\n{fila["rankings_del_promedio_de_rankings"]}")
+    for nombre_real, nombre_amigable in nombres_total.items():
+        valor = fila[nombre_real]
+        if pd.isna(valor):
+            st.write(f"{nombre_amigable}:\nsin dato")
+        else:
+            st.write(f"{nombre_amigable}:\n{valor:.2f}")
+            
+indices = dibujar_mapa_y_seleccion.selection.point_indices
+if indices:
+    mostrar_cantidad(rankingtotal_poblacion_completa.iloc[indices[0]])
+
+# Grafica de poblacion POR 10000
+st.subheader("Disponibilidad de infraestructura para 10.000 personas")
+col_lista, col_mapa = st.columns([1, 5])
+
+# lista del orden
+with col_lista:
+    lista = ranking_total[["rankings_del_promedio_de_rankings", "depto"]].copy()
+    lista = lista.sort_values("rankings_del_promedio_de_rankings")
+    lista["depto"] = lista["depto"].str.title()
+    lista.columns = ["Ranking", "Departamento"]
+    st.dataframe(
+        lista,
+        hide_index=True,
+        height=650,
+        use_container_width=True
+    )
+
+# asignar los nombres para mostrar en la ventana del click
+nombres = {"por_10000_ambulancias": "Ambulancias", "por_10000_camas": "Camas", "por_10000_camillas": "Camillas", "por_10000_consultorios": "Consultorios", "por_10000_salas": "Salas", "por_10000_sillas": "Sillas","por_10000_unidad_movil": "Unidades móviles"}
+ranking_total["depto_id"] = ranking_total["depto"]
+
+# hacer el mapa
 mapa_per10000 = px.choropleth(
     ranking_total,
     geojson=geo,
     locations="depto_id",
     color="promedios_de_rankings",
-    color_continuous_scale="Blues",
+    color_continuous_scale="greens",
     range_color=(0, 100),
     labels={"promedios_de_rankings": "Ranking por infraestructura"}
 )
@@ -99,11 +227,25 @@ mapa_per10000.update_geos(
 )
 mapa_per10000.update_layout(margin=dict(l=0, r=0, t=0, b=0), height=650)
 
-dibujar_mapa = st.plotly_chart(mapa_per10000,
+with col_mapa:
+    dibujar_mapa_y_seleccion = st.plotly_chart(mapa_per10000,
                                use_container_width=True,
                                on_select="rerun",
                                selection_mode="points",
-                               key="mapa",
+                               key="mapa_10000",
                                )
 
-st.write(dibujar_mapa)
+@st.dialog("Infraestructura por Dpto.")
+def mostrar_cantidad(fila):
+    st.subheader(fila["depto"].title())
+    st.caption(f"Posición:\n{fila["rankings_del_promedio_de_rankings"]}")
+    for nombre_real, nombre_amigable in nombres.items():
+        valor = fila[nombre_real]
+        if pd.isna(valor):
+            st.write(f"{nombre_amigable}:\nsin dato")
+        else:
+            st.write(f"{nombre_amigable}:\n{valor:.2f}")
+            
+indices = dibujar_mapa_y_seleccion.selection.point_indices
+if indices:
+    mostrar_cantidad(ranking_total.iloc[indices[0]])
