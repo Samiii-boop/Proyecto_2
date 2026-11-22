@@ -153,3 +153,20 @@ df_consolidado["por_10000_sillas"] = (df_consolidado["SILLAS"]/df_consolidado["p
 df_consolidado["por_10000_unidad_movil"] = (df_consolidado["UNIDAD MOVIL"]/df_consolidado["pob_total"])*10000
 
 df_consolidado.to_csv("tabla_final.csv", index=False)
+
+# ************ Análisis de posibles sesgos ************
+
+sedes_por_depto = (sedes_ips.groupby(["depto"])).size()
+sedes_registradas = sedes_por_depto.sum() # En el dataframe sedes_ips hay un total de 19,551 sedes de IPS registradas.
+sedes_capacidad_por_depto = capacidad_atencion_IPS.groupby("depto")["codigo_sede"].nunique()
+sedes_capacidad_registradas = sedes_capacidad_por_depto.sum() # En el dataframe capacidad_atencion_IPS hay un total de 10,921 sedes de IPS registradas.
+
+perdida_datos_por_depto_porcentaje = 100-((sedes_capacidad_por_depto/sedes_por_depto)*100)
+
+analisis_perdida_datos = pd.DataFrame({
+    "sedes_por_depto": sedes_por_depto,
+    "sedes_capacidad_por_depto": sedes_capacidad_por_depto,
+    "perida_datos%": perdida_datos_por_depto_porcentaje
+    })
+
+analisis_perdida_datos.to_csv("analisis_perdida_datos.csv", index=False)
