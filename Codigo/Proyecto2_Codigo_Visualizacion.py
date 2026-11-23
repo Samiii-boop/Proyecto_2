@@ -122,7 +122,20 @@ st.markdown(
 
 pes_mapas, pes_faltantes = st.tabs(["Mapas de infraestructura", "Limitaciones de los datos"])
 
+# Formatear los nombres para que aparezcan bien escritos en la visualizacion
+nombres_bien = {"AMAZONAS": "Amazonas", "ANTIOQUIA": "Antioquia", "ARAUCA": "Arauca", "ATLANTICO": "Atlántico", "BOGOTA": "Bogotá D.C.", "BOGOTA D.C.": "Bogotá D.C.", "BOLIVAR": "Bolívar", "BOYACA": "Boyacá", "CALDAS": "Caldas", "CAQUETA": "Caquetá", "CASANARE": "Casanare", "CAUCA": "Cauca", "CESAR": "Cesar", "CHOCO": "Chocó", "CORDOBA": "Córdoba", "CUNDINAMARCA": "Cundinamarca", "GUAINIA": "Guainía", "GUAVIARE": "Guaviare", "HUILA": "Huila", "LA GUAJIRA": "La Guajira", "MAGDALENA": "Magdalena", "META": "Meta", "NARINO": "Nariño", "NORTE DE SANTANDER": "Norte de Santander", "PUTUMAYO": "Putumayo", "QUINDIO": "Quindío", "RISARALDA": "Risaralda", "SAN ANDRES": "San Andrés", "SANTANDER": "Santander", "SUCRE": "Sucre", "TOLIMA": "Tolima", "VALLE": "Valle del Cauca", "VAUPES": "Vaupés", "VICHADA": "Vichada" }
+
+def bonito(nombre_depto):
+    return nombres_bien.get(nombre_depto)
+
 with pes_mapas:
+    # explicacion de los indicadores
+    with st.expander("Indicadores", expanded=False):
+        st.markdown(
+    """_lol_
+    """
+        )
+        
     # Grafico de poblacion total
     st.subheader("Disponibilidad de infraestructura para la población afiliada")
     col_lista, col_mapa = st.columns([1, 5])
@@ -131,7 +144,7 @@ with pes_mapas:
     with col_lista:
         lista = rankingtotal_poblacion_completa[["rankings_del_promedio_de_rankings", "depto"]].copy()
         lista = lista.sort_values("rankings_del_promedio_de_rankings")
-        lista["depto"] = lista["depto"].str.title()
+        lista["depto"] = lista["depto"].map(bonito)
         lista.columns = ["Ranking", "Departamento"]
         st.dataframe(
             lista,
@@ -179,7 +192,7 @@ with pes_mapas:
 
     @st.dialog("Infraestructura por Dpto.")
     def mostrar_cantidad(fila):
-        st.subheader(fila["depto"].title())
+        st.subheader(bonito(fila["depto"]))
         st.caption(f"Posición:\n{fila["rankings_del_promedio_de_rankings"]}")
         for nombre_real, nombre_amigable in nombres_total.items():
             valor = fila[nombre_real]
@@ -200,7 +213,7 @@ with pes_mapas:
     with col_lista:
         lista = ranking_total[["rankings_del_promedio_de_rankings", "depto"]].copy()
         lista = lista.sort_values("rankings_del_promedio_de_rankings")
-        lista["depto"] = lista["depto"].str.title()
+        lista["depto"] = lista["depto"].map(bonito)
         lista.columns = ["Ranking", "Departamento"]
         st.dataframe(
             lista,
@@ -267,30 +280,39 @@ with pes_faltantes:
     # Hacer el gráfico de barras para el pct de datos faltantes
     st.subheader("Porcentaje de datos faltantes por departamento")
     datos_perdidos_copia = datos_perdidos.sort_values(by="pct_faltantes", ascending=False).copy()
-    datos_perdidos["depto"] = datos_perdidos["depto"].str.title()
+    datos_perdidos_copia["depto"] = datos_perdidos_copia["depto"].map(bonito)
     
     grafico_pct = px.bar(
         datos_perdidos_copia,
         x="pct_faltantes",
         y="depto",
         orientation="h",
-        custom_data=["sedes_por_depto", "sedes_capacidad_por_depto"],
+        custom_data=["pct_faltantes", "sedes_por_depto", "sedes_capacidad_por_depto"],
         labels={"pct_faltantes": "% de datos faltantes", "depto": "Departamento"},
-        color_discrete_sequence=["#4c1b8b"]
+        color_discrete_sequence=["#5409cc78"]
     )
     
+    # hacer el hover para que se vea info cuando paso el mouse
     grafico_pct.update_traces(
         hovertemplate=(
-            "<b>%{y}</b>",
-            "Sedes en el listado: %{customdata[0]:,}",
-            "Sedes con infraestructura: %{customdata[1]:,}",
-            "<extra></extra>"
-        ),
+        "<b>%{y}</b><br>"
+        "Porcentaje de faltantes: %{customdata[0]:,.1f}%<br>"
+        "Sedes en el listado: %{customdata[1]:,}<br>"
+        "Sedes con infraestructura: %{customdata[2]:,}"
+        "<extra></extra>"
+        )
         )
     
-    grafico_pct.update_yaxes(autorange="reversed")
-    grafico_pct.update_xaxes(ticksuffix="%")
-    grafico_pct.update_layout(height=900, margin=dict(l=0, r=0, t=10, b=0), font=dict(color="red"))
+    # configuro como quiero que se vea el gráfico de barras
+    grafico_pct.update_yaxes(autorange="reversed", automargin=True,
+                             showticklabels=True, color="black", 
+                             title_standoff= 20, tickfont=dict(color="black"),
+                             title_font=dict(color="#2d1d46ff", size=14))
+    grafico_pct.update_xaxes(side="top", ticksuffix="%", 
+                             automargin=True, showticklabels=True, 
+                             title_standoff= 17, tickfont=dict(color="black"),
+                             title_font=dict(color="#2d1d46ff", size=14))
+    grafico_pct.update_layout(height=900, margin=dict(l=0, r=0, t=10, b=0), font=dict(color="black"))
     
     st.plotly_chart(grafico_pct, use_container_width=True, theme=None)
     
