@@ -116,9 +116,10 @@ with open(CARPETA / "Datos" / "mapa_departamentos_editado_geojson.geojson", enco
 # arreglar como se va a ver
 st.set_page_config(layout="wide")
 st.markdown(
-    '<h1>Saludata | <span style="font-weight: normal; font-style: italic;">pregunta analítica</span></h1>',
+    '<h1>Saludata | <span style="font-weight: normal; font-style: italic;">Infraestructura de la salud en Colombia.</span></h1>',
     unsafe_allow_html=True,
 )
+st.caption("¿Qué departamentos tienen menos infraestructura de IPS frente a su población afiliada, y cómo cambia el panorama cuando pasamos de totales a cifras por cada 10.000 afiliados?")
 
 pes_mapas, pes_faltantes = st.tabs(["Mapas de infraestructura", "Limitaciones de los datos"])
 
@@ -132,7 +133,20 @@ with pes_mapas:
     # explicacion de los indicadores
     with st.expander("Indicadores", expanded=False):
         st.markdown(
-    """_lol_
+    """
+    | Variable | Explicación |
+    |:--------:|:-----------:|
+    | Departamento | Unidad de análisis. Son 33 filas: los 32 departamentos y Bogotá D.C. |
+    | Población afiliada | Personas afiliadas al sistema de salud en el departamento: régimen contributivo más subsidiado (BDUA). Es el denominador de los indicadores por 10.000. |
+    | Camas, camillas, consultorios, salas, sillas | Cantidad total de cada recurso instalado en las IPS del departamento, sumada entre todas sus sedes. |
+    | Ambulancias y unidades móviles | Cantidad total de vehículos de atención reportados por las IPS del departamento. |
+    | Recurso por cada 10.000 afiliados | Cantidad del recurso dividida entre la población afiliada y multiplicada por 10.000. Permite comparar departamentos de distinto tamaño. |
+    | Ranking promedio por infraestructura (0-100) | Posición del departamento en un recurso frente a los demás. 100 es la mejor posición. |
+    | Color del mapa | Más oscuro significa más infraestructura. Si falta un recurso, el promedio lo ignora. |
+    | Ranking | Orden de 1 a 33 según el ranking promedio. El 1 es el departamento con más infraestructura. |
+    | Sedes de IPS registradas | Número de sedes de IPS inscritas en el REPS (Registro Especial de Prestadores y Sedes) del departamento. |
+    | Sedes con capacidad reportada | Sedes de IPS que aparecen con capacidad instalada en la relación de IPS por nivel y capacidad. |
+    | Pérdida de datos (%) | Porcentaje de sedes registradas que no tienen capacidad reportada: 100 − (sedes con capacidad ÷ sedes registradas × 100). Un valor alto significa que la infraestructura puede estar subestimada. Un valor negativo (Vichada, -22,2 %) indica que las fuentes no coinciden del todo. |
     """
         )
         
