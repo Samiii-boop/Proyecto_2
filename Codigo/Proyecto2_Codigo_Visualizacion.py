@@ -116,7 +116,7 @@ with open(CARPETA / "Datos" / "mapa_departamentos_editado_geojson.geojson", enco
 # arreglar como se va a ver
 st.set_page_config(layout="wide")
 st.markdown(
-    '<h1>Saludata | <span style="font-weight: normal; font-style: italic;">Infraestructura de la salud en Colombia.</span></h1>',
+    '<h1>AISC | <span style="font-weight: normal; font-style: italic;">Análisis de la infraestructura de la salud en Colombia.</span></h1>',
     unsafe_allow_html=True,
 )
 st.caption("¿Qué departamentos tienen menos infraestructura de IPS frente a su población afiliada, y cómo cambia el panorama cuando pasamos de totales a cifras por cada 10.000 afiliados?")
