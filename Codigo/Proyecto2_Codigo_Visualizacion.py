@@ -157,7 +157,7 @@ with pes_mapas:
         color="promedios_de_rankings",
         color_continuous_scale="blues",
         range_color=(0, 100),
-        labels={"promedios_de_rankings": "Ranking por infraestructura"}
+        labels={"promedios_de_rankings": "Ranking promedio por infraestructura (%)"}
     )
 
     mapa_total.update_traces(hoverinfo="none", hovertemplate=None)
@@ -221,7 +221,7 @@ with pes_mapas:
         color="promedios_de_rankings",
         color_continuous_scale="greens",
         range_color=(0, 100),
-        labels={"promedios_de_rankings": "Ranking por infraestructura"}
+        labels={"promedios_de_rankings": "Ranking promedio por infraestructura (%)"}
         )
 
     mapa_per10000.update_traces(hoverinfo="none", hovertemplate=None)
@@ -263,6 +263,36 @@ with pes_mapas:
 with pes_faltantes:
     datos_perdidos = pd.read_csv(CARPETA / "analisis_perdida_datos.csv")
     datos_perdidos = datos_perdidos.rename(columns={"perdida_datos%": "pct_faltantes"})
+    
+    # Hacer el gráfico de barras para el pct de datos faltantes
+    st.subheader("Porcentaje de datos faltantes por departamento")
+    datos_perdidos_copia = datos_perdidos.sort_values(by="pct_faltantes", ascending=False).copy()
+    datos_perdidos["depto"] = datos_perdidos["depto"].str.title()
+    
+    grafico_pct = px.bar(
+        datos_perdidos_copia,
+        x="pct_faltantes",
+        y="depto",
+        orientation="h",
+        custom_data=["sedes_por_depto", "sedes_capacidad_por_depto"],
+        labels={"pct_faltantes": "% de datos faltantes", "depto": "Departamento"},
+        color_discrete_sequence=["#4c1b8b"]
+    )
+    
+    grafico_pct.update_traces(
+        hovertemplate=(
+            "<b>%{y}</b>",
+            "Sedes en el listado: %{customdata[0]:,}",
+            "Sedes con infraestructura: %{customdata[1]:,}",
+            "<extra></extra>"
+        ),
+        )
+    
+    grafico_pct.update_yaxes(autorange="reversed")
+    grafico_pct.update_xaxes(ticksuffix="%")
+    grafico_pct.update_layout(height=900, margin=dict(l=0, r=0, t=10, b=0), font=dict(color="red"))
+    
+    st.plotly_chart(grafico_pct, use_container_width=True, theme=None)
     
     
 
