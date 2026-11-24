@@ -1,8 +1,7 @@
-import json, unicodedata
+import json
 import pandas as pd
 import streamlit as st
 import plotly.express as px
-import plotly.graph_objects as go
 import pandas as pd
 from pathlib import Path
 CARPETA = Path(__file__).parent.parent
